@@ -1,0 +1,15 @@
+MedChem 3D Study v1.2 — verificações realizadas
+
+1. JavaScript: node --check js/app.js -> OK
+2. Arquivos do servidor local: index.html e js/app.js -> HTTP 200
+3. 4EY7: o modo de foco usa uma única instância E20 (chain + resi), evitando duas donepezilas simultâneas.
+4. Seleção curada da donepezila 4EY7:
+   - amina terciária: N14, C13, C15, C17
+   - carbonila: C7, O24
+   - metoxi: O25/C1/C26 e O27/C2/C28
+   - anéis aromáticos: C1-C6 e C18-C23
+5. Seleção visual: usa seleção OR por número serial no 3Dmol.js para evitar ambiguidade de arrays de serial.
+6. Fluxo esperado:
+   receptor+ligante -> Modo Estudo -> Grupos funcionais -> grupo -> foco rosa -> Voltar para receptor + fármaco.
+
+Observação: o teste automatizado de renderização WebGL completa não é confiável no container headless; a sintaxe, roteamento local e lógica de seleção foram verificados.

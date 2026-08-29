@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MedChem 3D Study</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">QUÍMICA MEDICINAL • FARMACOLOGIA MOLECULAR</div>
+        <h1>MedChem 3D Study</h1><div class="version-tag">v1.4 • cores CPK corrigidas</div>
+      </div>
+      <div class="top-actions">
+        <span id="status" class="status">Pronto</span>
+        <button id="studyBtn" class="primary">🎓 Modo Estudo</button>
+      </div>
+    </header>
+
+    <aside class="panel left-panel">
+      <section>
+        <h2>Receptor / complexo</h2>
+        <label>Exemplo didático</label>
+        <select id="presetSelect">
+          <option value="4EY7">AChE humana + donepezila — 4EY7</option>
+          <option value="3EML">A₂A adenosina + ZM241385 — 3EML</option>
+        </select>
+        <button id="loadPresetBtn" class="wide">Carregar exemplo</button>
+      </section>
+
+      <section>
+        <h2>Carregar por PDB</h2>
+        <div class="inline">
+          <input id="pdbId" value="4EY7" maxlength="12" placeholder="Ex.: 4EY7" />
+          <button id="loadPdbBtn">Abrir</button>
+        </div>
+        <label>Código do ligante (resname)</label>
+        <input id="ligandCode" value="E20" maxlength="4" placeholder="Ex.: E20" />
+        <p class="hint">O arquivo é obtido do RCSB PDB. O ligante é selecionado pelo código HETATM.</p>
+      </section>
+
+      <section>
+        <h2>Importar arquivo</h2>
+        <input id="fileInput" type="file" accept=".pdb,.sdf,.mol,.mol2,.xyz" />
+        <p class="hint">PDB funciona como receptor+ligante. SDF/MOL/MOL2/XYZ são exibidos como molécula isolada.</p>
+      </section>
+
+      <section>
+        <h2>Visualização fácil</h2>
+        <p class="hint">Clique em um botão. A mudança acontece na hora.</p>
+        <div class="simple-view-grid">
+          <button id="viewRibbonBtn" class="view-choice">🧬 Proteína em fita</button>
+          <button id="viewSticksBtn" class="view-choice">🧪 Proteína em varetas</button>
+          <button id="viewSpheresBtn" class="view-choice">⚪ Proteína em bolas</button>
+          <button id="viewSurfaceBtn" class="view-choice">☁️ Superfície</button>
+          <button id="viewLigandBtn" class="view-choice accent">💊 Ver só o fármaco</button>
+          <button id="viewComplexBtn" class="view-choice accent">🔬 Ver fármaco + receptor</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="viewer-wrap">
+      <div id="viewer" class="viewer"></div>
+      <div class="easy-help">
+        <strong>Controles fáceis</strong>
+        <span>Use os botões abaixo. Você também pode arrastar a molécula com o mouse.</span>
+      </div>
+      <div class="camera-pad" aria-label="Controles da câmera">
+        <button id="rotateLeftBtn" title="Girar para a esquerda">↶</button>
+        <button id="rotateUpBtn" title="Girar para cima">↑</button>
+        <button id="rotateDownBtn" title="Girar para baixo">↓</button>
+        <button id="rotateRightBtn" title="Girar para a direita">↷</button>
+        <button id="zoomInBtn" class="camera-main" title="Aproximar">＋</button>
+        <button id="zoomOutBtn" class="camera-main" title="Afastar">−</button>
+        <button id="focusLigandBtn" class="camera-main" title="Centralizar no fármaco">💊 Fármaco</button>
+        <button id="focusAllBtn" class="camera-main" title="Mostrar receptor inteiro">🧬 Receptor</button>
+      </div>
+      <div class="viewer-toolbar">
+        <button id="interactionsBtn">✨ Interações</button>
+        <button id="measureBtn">📏 Distância</button>
+        <button id="siteBtn">🎯 Sítio</button>
+        <button id="resetBtn">⌂ Centralizar</button>
+      </div>
+      <div id="measureBanner" class="measure-banner hidden">Clique em dois átomos para medir a distância.</div>
+    </main>
+
+    <aside class="panel right-panel">
+      <section>
+        <h2>Ligante</h2>
+        <div id="ligandMeta" class="meta-grid"></div>
+        <div id="ligandBadges" class="badges"></div>
+      </section>
+
+      <section>
+        <div class="section-title-row">
+          <h2>Interações</h2>
+          <span id="interactionCount" class="pill">0</span>
+        </div>
+        <div class="legend">
+          <span><i class="dot hbond"></i>H-bond candidato</span>
+          <span><i class="dot hydro"></i>Hidrofóbica</span>
+          <span><i class="dot vdw"></i>Contato vdW</span>
+        </div>
+        <div id="interactionList" class="interaction-list">
+          <div class="empty">Carregue uma estrutura e clique em “Mostrar interações”.</div>
+        </div>
+      </section>
+
+      <section id="studyPanel" class="study-card hidden">
+        <h2>🎓 Modo Estudo — mini-aula</h2>
+        <div class="study-tools">
+          <button id="lessonGroupsBtn">🧩 Grupos funcionais</button>
+          <button id="lessonPolarityBtn">🧲 Polar × apolar</button>
+          <button id="lessonHBBtn">💧 HBD / HBA</button>
+          <button id="lessonSARBtn">🧠 SAR</button>
+        </div>
+        <div id="lessonCard" class="lesson-card">
+          <div class="lesson-title">Como usar</div>
+          <div class="lesson-body">Escolha uma mini-aula acima ou clique em uma interação para estudar o contato em 3D.</div>
+        </div>
+        <div id="studyText" style="margin-top:10px">Selecione uma interação para estudá-la.</div>
+      </section>
+
+      <section>
+        <h2>Nota científica</h2>
+        <p class="scientific-note">As interações automáticas deste MVP são <strong>candidatos geométricos</strong> calculados a partir das coordenadas do arquivo. Não equivalem a uma análise energética, docking, dinâmica molecular ou anotação experimental.</p>
+      </section>
+    </aside>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
