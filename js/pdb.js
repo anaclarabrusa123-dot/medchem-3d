@@ -18,7 +18,94 @@ export function parsePDB(text){
   }
   return {atoms,conect};
 }
+export function parseCIF(text){
+  const atoms=[];
+  const conect=[];
+  const lines=text.split(/\r?\n/);
 
+  const clean=v=>{
+    if(v===undefined || v===null || v==='.' || v==='?') return '';
+    return String(v).replace(/^['"]|['"]$/g,'');
+  };
+
+  const tokenize=line=>{
+    const out=[];
+    const re=/'([^']*)'|"([^"]*)"|(\S+)/g;
+    let m;
+    while((m=re.exec(line))!==null){
+      out.push(m[1]!==undefined ? m[1] : m[2]!==undefined ? m[2] : m[3]);
+    }
+    return out;
+  };
+
+  for(let i=0;i<lines.length;i++){
+    if(lines[i].trim()!=='loop_') continue;
+
+    const headers=[];
+    let j=i+1;
+
+    while(j<lines.length && lines[j].trim().startsWith('_')){
+      headers.push(lines[j].trim());
+      j++;
+    }
+
+    if(!headers.some(h=>h.startsWith('_atom_site.'))) continue;
+
+    const index={};
+    headers.forEach((h,k)=>index[h]=k);
+
+    const get=(row,...names)=>{
+      for(const name of names){
+        if(index[name]!==undefined) return clean(row[index[name]]);
+      }
+      return '';
+    };
+
+    let pending=[];
+
+    for(;j<lines.length;j++){
+      const t=lines[j].trim();
+
+      if(!t || t.startsWith('#')){
+        if(t.startsWith('#')) break;
+        continue;
+      }
+
+      if(t==='loop_' || t.startsWith('_') || t.startsWith('data_')) break;
+
+      pending.push(...tokenize(lines[j]));
+
+      while(pending.length>=headers.length){
+        const row=pending.splice(0,headers.length);
+
+        const record=get(row,'_atom_site.group_PDB');
+        if(record!=='ATOM' && record!=='HETATM') continue;
+
+        const atom={
+          record,
+          serial:Number(get(row,'_atom_site.id')) || atoms.length+1,
+          name:get(row,'_atom_site.auth_atom_id','_atom_site.label_atom_id'),
+          altLoc:get(row,'_atom_site.label_alt_id'),
+          resn:get(row,'_atom_site.auth_comp_id','_atom_site.label_comp_id'),
+          chain:get(row,'_atom_site.auth_asym_id','_atom_site.label_asym_id'),
+          resi:Number(get(row,'_atom_site.auth_seq_id','_atom_site.label_seq_id')),
+          x:Number(get(row,'_atom_site.Cartn_x')),
+          y:Number(get(row,'_atom_site.Cartn_y')),
+          z:Number(get(row,'_atom_site.Cartn_z')),
+          elem:get(row,'_atom_site.type_symbol').toUpperCase()
+        };
+
+        if(Number.isFinite(atom.x)&&Number.isFinite(atom.y)&&Number.isFinite(atom.z)){
+          atoms.push(atom);
+        }
+      }
+    }
+
+    if(atoms.length) break;
+  }
+
+  return {atoms,conect};
+}
 export function ligandCodes(atoms){
   const counts=new Map();
   atoms.filter(a=>a.record==='HETATM'&&!WATER.has(a.resn)).forEach(a=>counts.set(a.resn,(counts.get(a.resn)||0)+1));
