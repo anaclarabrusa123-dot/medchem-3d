@@ -1,4 +1,4 @@
-import {parsePDB, proteinAtoms, ligandAtoms, ligandCodes, distance} from './pdb.js';
+import {parsePDB, parseCIF, proteinAtoms, ligandAtoms, ligandCodes, distance} from './pdb.js';
 import {detectInteractions, studyExplanation} from './interactions.js';
 
 const presets={
@@ -249,10 +249,34 @@ $('studyBtn').onclick=()=>{
 };
 $('ligandCode').onchange=()=>{currentLigand=$('ligandCode').value.trim().toUpperCase();chooseActiveLigandInstance();applyStyles();viewer.zoomTo(ligandSel());viewer.render();showLigandMeta({name:currentLigand})};
 $('fileInput').onchange=async(e)=>{
-  const f=e.target.files[0]; if(!f)return; const text=await f.text(); const fmt=fileFormat(f.name);
+  const f=e.target.files[0];
+  if(!f)return;
+
+  const text=await f.text();
+  const fmt=fileFormat(f.name);
+
   viewer.clear();
-  if(fmt==='pdb') await loadStructure(text,f.name,$('ligandCode').value,null);
-  else {parsed=null;currentLigand='';viewer.addModel(text,fmt);viewer.setStyle({},fmt==='sdf'||fmt==='mol'?{stick:{radius:.22,colorscheme:'greenCarbon'},sphere:{scale:.28,colorscheme:'Jmol'}}:{stick:{}});viewer.zoomTo();viewer.render();showLigandMeta({name:f.name});status('Molécula isolada carregada')}
+
+  if(fmt==='pdb'){
+    await loadStructure(text,f.name,$('ligandCode').value,null);
+  }
+  else if(fmt==='cif'){
+    parsed=parseCIF(text);
+    currentLigand='';
+    viewer.addModel(text,'cif');
+    viewer.setStyle({}, {stick:{radius:.22}});
+    viewer.zoomTo();
+    viewer.render();
+    status(`CIF carregado: ${parsed.atoms.length} átomos reconhecidos.`);
+  }
+  else{
+    parsed=null;
+    currentLigand='';
+    viewer.addModel(text,fmt);
+    viewer.setStyle({},fmt==='sdf'||fmt==='mol'?{stick:{radius:.22}}:{stick:{}});
+    viewer.zoomTo();
+    viewer.render();
+  }
 };
 
 
