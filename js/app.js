@@ -2,8 +2,75 @@ import {parsePDB, parseCIF, proteinAtoms, ligandAtoms, ligandCodes, distance} fr
 import {detectInteractions, studyExplanation} from './interactions.js';
 
 const presets={
-  '4EY7':{pdb:'4EY7',ligand:'E20',name:'Donepezila',pubchem:'donepezil',target:'Acetilcolinesterase humana',formula:'C24H29NO3'},
-  '3EML':{pdb:'3EML',ligand:'ZMA',name:'ZM241385',pubchem:'ZM241385',target:'Receptor humano de adenosina A2A',formula:'C16H15N7O2'}
+  // 🌿 SISTEMA CANABINOIDE — CB1
+  '5XRA':{
+    pdb:'5XRA',
+    ligand:'8D3',
+    name:'AM11542',
+    target:'Receptor canabinoide CB1 humano'
+  },
+
+  '5XR8':{
+    pdb:'5XR8',
+    ligand:'8D0',
+    name:'AM841',
+    target:'Receptor canabinoide CB1 humano'
+  },
+
+  '9ERX':{
+    pdb:'9ERX',
+    ligand:'A1H66',
+    name:'HU210',
+    target:'Receptor canabinoide CB1 humano'
+  },
+
+  '5TGZ':{
+    pdb:'5TGZ',
+    ligand:'ZDG',
+    name:'AM6538',
+    target:'Receptor canabinoide CB1 humano'
+  },
+
+  '5U09':{
+    pdb:'5U09',
+    ligand:'7DY',
+    name:'Taranabant',
+    target:'Receptor canabinoide CB1 humano'
+  },
+
+  // 🌿 SISTEMA CANABINOIDE — CB2
+  '6PT0':{
+    pdb:'6PT0',
+    ligand:'WI5',
+    name:'WIN 55,212-2',
+    target:'Receptor canabinoide CB2 humano'
+  },
+
+  '5ZTY':{
+    pdb:'5ZTY',
+    ligand:'9JU',
+    name:'AM10257',
+    target:'Receptor canabinoide CB2 humano'
+  },
+
+  // 💊 OUTROS EXEMPLOS
+  '4EY7':{
+    pdb:'4EY7',
+    ligand:'E20',
+    name:'Donepezila',
+    pubchem:'donepezil',
+    target:'Acetilcolinesterase humana',
+    formula:'C24H29NO3'
+  },
+
+  '3EML':{
+    pdb:'3EML',
+    ligand:'ZMA',
+    name:'ZM241385',
+    pubchem:'ZM241385',
+    target:'Receptor humano de adenosina A2A',
+    formula:'C16H15N7O2'
+  };
 };
 const $=id=>document.getElementById(id);
 let viewer, rawPdb='', parsed=null, currentLigand='', interactions=[], studyMode=false, measurementMode=false, selectedMeasure=[], currentPreset=null, currentMeta={}, activeLigandSel=null, groupFocusActive=false;
