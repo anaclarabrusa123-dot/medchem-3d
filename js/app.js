@@ -70,7 +70,7 @@ const presets={
     pubchem:'ZM241385',
     target:'Receptor humano de adenosina A2A',
     formula:'C16H15N7O2'
-  };
+  }
 };
 const $=id=>document.getElementById(id);
 let viewer, rawPdb='', parsed=null, currentLigand='', interactions=[], studyMode=false, measurementMode=false, selectedMeasure=[], currentPreset=null, currentMeta={}, activeLigandSel=null, groupFocusActive=false;
